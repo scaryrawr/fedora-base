@@ -19,7 +19,7 @@ A Fedora 45 base image for [Dev Containers](https://containers.dev), published t
 | `45-YYYYMMDD` | The last build of that day; pin by digest (`@sha256:...`) for an exact image |
 | `latest`      | Newest build of the latest Fedora release tracked here  |
 
-Builds are published on every push to `main` and rebuilt weekly to pick up Fedora updates. Each image has a [build provenance attestation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/using-artifact-attestations-to-establish-provenance-for-builds): `gh attestation verify oci://ghcr.io/scaryrawr/fedora-base:45 --owner scaryrawr`.
+Builds are published on every push to `main` that changes more than Markdown, and rebuilt weekly to pick up Fedora updates. Each image has a [build provenance attestation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/using-artifact-attestations-to-establish-provenance-for-builds): `gh attestation verify oci://ghcr.io/scaryrawr/fedora-base:45 --owner scaryrawr`.
 
 ## What is different from `fedora:45`
 
