@@ -24,16 +24,28 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-label=$(docker image inspect "$image" --format '{{ index .Config.Labels "ai.cua.spacesd" }}' 2>/dev/null || {
-    docker pull -q "$image" >/dev/null
-    docker image inspect "$image" --format '{{ index .Config.Labels "ai.cua.spacesd" }}'
-})
-test "$label" = true
+# A failed inspect can still emit a newline on stdout, so never capture its
+# output in the same command substitution as the fallback pull.
+if ! docker image inspect "$image" >/dev/null 2>&1; then
+    echo "Pulling $image"
+    docker pull -q "$image"
+fi
+label=$(docker image inspect "$image" --format '{{ index .Config.Labels "ai.cua.spacesd" }}')
+if [ "$label" != true ]; then
+    echo "FAIL Cua desktop image label (got: $label)" >&2
+    exit 1
+fi
 echo 'ok   Cua desktop image label'
 expected_version=$(docker image inspect "$image" --format '{{ index .Config.Labels "ai.cua.spacesd.version" }}')
-test -n "$expected_version"
+if [ -z "$expected_version" ]; then
+    echo 'FAIL Cua daemon version label is missing' >&2
+    exit 1
+fi
 actual_version=$(docker run --rm --entrypoint cua-spacesd "$image" --version)
-test "$actual_version" = "cua-spacesd $expected_version"
+if [ "$actual_version" != "cua-spacesd $expected_version" ]; then
+    echo "FAIL Cua daemon version (expected: cua-spacesd $expected_version, got: $actual_version)" >&2
+    exit 1
+fi
 echo "ok   Cua daemon version $actual_version matches label"
 
 # Startup without an auth token must fail closed.
