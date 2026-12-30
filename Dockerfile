@@ -35,6 +35,7 @@ RUN set -eux; \
         jq \
         krb5-libs \
         less \
+        libatomic \
         libicu \
         libstdc++ \
         lsof \
