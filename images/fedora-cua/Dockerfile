@@ -1,4 +1,6 @@
-# The root Dockerfile owns the Fedora version. Pass it as a build argument.
+# check=skip=InvalidDefaultArgInFrom
+# The root Dockerfile owns the Fedora version. Require it as a build argument so
+# a bare build cannot silently select a different Fedora; CI passes the root value.
 ARG FEDORA_VERSION
 FROM quay.io/fedora/fedora:${FEDORA_VERSION}
 
