@@ -41,6 +41,7 @@ check "home .config owned by user" test -O "${HOME}/.config"
 check "passwordless sudo" sudo -n true
 check "UTF-8 locale" locale_is_utf8
 check "libstdc++ for the VS Code server" bash -c 'ldconfig -p | grep -q "libstdc++.so.6"'
+check "libatomic for the official Node.js binaries" bash -c 'ldconfig -p | grep -q "libatomic.so.1"'
 check "git can commit" git_commits
 
 for cmd in git gh ssh ssh-agent gpg curl wget jq less ps ip lsof rsync zsh nano vi unzip zip xz tar gzip which man; do
