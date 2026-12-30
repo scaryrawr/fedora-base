@@ -1,0 +1,18 @@
+[
+  {
+    "id": "fedora-base",
+    "description": "Fedora base image for Dev Containers",
+    "package_suffix": "",
+    "context": ".",
+    "dockerfile": "Dockerfile",
+    "smoke": "test/smoke.sh"
+  },
+  {
+    "id": "fedora-cua",
+    "description": "Fedora desktop image for Cua Spaces",
+    "package_suffix": "/cua",
+    "context": "images/fedora-cua",
+    "dockerfile": "images/fedora-cua/Dockerfile",
+    "smoke": "test/cua-smoke.sh"
+  }
+]
