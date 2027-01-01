@@ -56,18 +56,22 @@ fi
 grep -q 'Cua must supply CUA_ENV_TOKEN or /run/cua/env-token before startup.' <<<"$output"
 echo 'ok   startup requires a token'
 
+# Wait until the daemon answers /health; give up early if the container stops.
+wait_for_daemon() {
+    local attempt
+    for ((attempt=0; attempt<90; attempt++)); do
+        if docker exec "$container" curl -fsS --max-time 2 http://127.0.0.1:3211/health >/dev/null 2>&1; then
+            return 0
+        fi
+        if [ "$(docker inspect --format '{{.State.Running}}' "$container")" != true ]; then return 1; fi
+        sleep 1
+    done
+    return 1
+}
+
 # This is a throwaway test token, not a user credential. No ports are published.
 container=$(docker run -d --shm-size=256m -e CUA_ENV_TOKEN=fedora-cua-smoke-test "$image")
-ready=false
-for ((attempt=0; attempt<90; attempt++)); do
-    if docker exec "$container" curl -fsS --max-time 2 http://127.0.0.1:3211/health >/dev/null 2>&1; then
-        ready=true
-        break
-    fi
-    if [ "$(docker inspect --format '{{.State.Running}}' "$container")" != true ]; then break; fi
-    sleep 1
-done
-test "$ready" = true
+wait_for_daemon
 echo 'ok   desktop daemon responds to /health'
 
 status=$(docker exec "$container" curl -sS --max-time 5 -o /dev/null -w '%{http_code}' \
@@ -85,16 +89,7 @@ docker exec -i --user cua -e EXPECT_FEDORA="$fedora" "$container" bash -s <"$her
 
 # Exercise restart on the same filesystem (/run and X sockets may survive).
 docker restart --time 10 "$container" >/dev/null
-ready=false
-for ((attempt=0; attempt<90; attempt++)); do
-    if docker exec "$container" curl -fsS --max-time 2 http://127.0.0.1:3211/health >/dev/null 2>&1; then
-        ready=true
-        break
-    fi
-    if [ "$(docker inspect --format '{{.State.Running}}' "$container")" != true ]; then break; fi
-    sleep 1
-done
-test "$ready" = true
+wait_for_daemon
 echo 'ok   desktop restarts with existing token file'
 
 # Supervision must notice required-service death and terminate the container.
